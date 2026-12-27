@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <title>BCHESS — Pawn Tactics</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="BCHESS home">
+      <span class="brand-mark">B</span>
+      <span class="brand-name">BCHESS<span>PAWN TACTICS</span></span>
+    </a>
+    <div class="header-tag"><span></span> LOCAL &amp; ENGINE PLAY</div>
+  </header>
+
+  <main class="page-shell">
+    <section class="play-area" aria-label="BCHESS game">
+      <div class="page-intro">
+        <div>
+          <p class="eyebrow">A GAME OF POSITION &amp; MOMENTUM</p>
+          <h1>Every pawn<br><span>has a purpose.</span></h1>
+          <p class="intro-copy">Play locally, challenge the BCHESS engine, or watch an engine match.</p>
+        </div>
+        <div class="turn-pill" id="turn-indicator"><span class="turn-dot"></span><span id="turn-text">White to move</span></div>
+      </div>
+
+      <div class="player-strip">
+        <div class="player-card active" id="white-player">
+          <span class="player-piece white-piece">♟</span>
+          <span class="player-meta"><strong>White</strong><small id="white-turn-label">Your turn</small></span>
+          <span class="pawn-count" id="white-count">8</span>
+        </div>
+        <div class="player-vs">VS</div>
+        <div class="player-card" id="black-player">
+          <span class="player-piece black-piece">♟</span>
+          <span class="player-meta"><strong>Black</strong><small id="black-turn-label">Waiting</small></span>
+          <span class="pawn-count" id="black-count">8</span>
+        </div>
+      </div>
+
+      <div id="board" class="board" role="grid" aria-label="BCHESS board"></div>
+
+      <div class="board-bottom">
+        <p id="game-message" role="status" aria-live="polite">Select a pawn to see its legal moves.</p>
+        <div class="board-actions">
+          <button id="flip-board" class="icon-button" type="button" aria-label="Flip board" title="Flip board">↻ <span>Flip</span></button>
+          <button id="new-game" class="button button-secondary" type="button">New game</button>
+          <button id="undo" class="button button-primary" type="button" disabled>Undo move</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel" aria-label="Game information">
+      <section class="panel-card game-card">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">THE MATCH</p>
+            <h2>Game room</h2>
+          </div>
+          <span class="local-badge"><i></i> LOCAL</span>
+        </div>
+        <p class="panel-copy" id="mode-description">Take turns on one device. Click a pawn, then choose a highlighted square.</p>
+        <div class="mode-controls">
+          <label for="game-mode">Game mode</label>
+          <select id="game-mode">
+            <option value="local">Local two-player</option>
+            <option value="player-ai">Player vs engine</option>
+            <option value="ai-ai">AI vs AI</option>
+          </select>
+          <div id="human-color-control" class="setting-control" hidden>
+            <label for="human-color">Play as</label>
+            <select id="human-color">
+              <option value="1">White</option>
+              <option value="-1">Black</option>
+            </select>
+          </div>
+          <div id="think-time-control" class="setting-control" hidden>
+            <label for="think-time">Engine strength</label>
+            <select id="think-time">
+              <option value="1000">1 second</option>
+              <option value="2000" selected>2 seconds</option>
+              <option value="5000">5 seconds</option>
+            </select>
+          </div>
+          <p id="engine-status" class="engine-status" role="status" aria-live="polite">Local game — no engine required.</p>
+        </div>
+        <div class="stat-row">
+          <div><span>Moves played</span><strong id="move-count">0</strong></div>
+          <div><span>Game status</span><strong id="game-status">In progress</strong></div>
+        </div>
+        <button id="new-game-panel" class="button button-primary full-button" type="button">Start a new game <span>→</span></button>
+      </section>
+
+      <section class="panel-card moves-card">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">TURN BY TURN</p>
+            <h2>Move history</h2>
+          </div>
+          <span class="move-total" id="move-total">0 moves</span>
+        </div>
+        <ol id="move-list" class="move-list" aria-label="Moves played">
+          <li class="empty-history">The opening move is yours.</li>
+        </ol>
+        <div class="move-navigation" aria-label="Review moves">
+          <button id="review-first" class="icon-button" type="button" aria-label="Go to first move" title="Go to first move">|←</button>
+          <button id="review-previous" class="button button-secondary" type="button">Previous</button>
+          <span id="review-position" aria-live="polite">0 / 0</span>
+          <button id="review-next" class="button button-secondary" type="button">Next</button>
+          <button id="review-last" class="icon-button" type="button" aria-label="Go to latest move" title="Go to latest move">→|</button>
+        </div>
+        <button id="continue-from-review" class="button button-primary full-button" type="button" hidden>Continue from this position</button>
+      </section>
+
+      <section class="panel-card pgn-card">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">SAVE &amp; SHARE</p>
+            <h2>Game notation</h2>
+          </div>
+          <button id="copy-pgn" class="button button-secondary compact-button" type="button">Copy PGN</button>
+        </div>
+        <details class="import-details">
+          <summary>Import a BCHESS PGN</summary>
+          <label for="pgn-input">Paste move text or a PGN game</label>
+          <p class="pgn-help">Accepts exported coordinate moves and unambiguous pawn notation. Illegal moves leave the current game unchanged.</p>
+          <textarea id="pgn-input" rows="6" spellcheck="false" placeholder='[Variant "BCHESS"]&#10;&#10;1. a1a3 h8h6'></textarea>
+          <button id="import-pgn" class="button button-primary full-button" type="button">Import game</button>
+          <p id="pgn-message" class="pgn-message" role="status" aria-live="polite"></p>
+        </details>
+      </section>
+
+      <details class="panel-card rules-card" open>
+        <summary>
+          <span><span class="eyebrow">QUICK GUIDE</span><strong>How to play</strong></span>
+          <span class="summary-mark">−</span>
+        </summary>
+        <ul>
+          <li>Move forward one square, or two from your starting rank.</li>
+          <li>Move sideways one square into an empty space.</li>
+          <li>Capture one square diagonally forward.</li>
+          <li>Reach the far rank, capture every enemy pawn, or leave your opponent with no legal moves to win.</li>
+          <li>Three repetitions of a position are a draw.</li>
+        </ul>
+      </details>
+      <p class="privacy-note"><span>●</span> Runs locally in your browser. No sign-in or third-party AI service.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">BCHESS <span>·</span> Think ahead. Move with purpose.</footer>
+</body>
+</html>
